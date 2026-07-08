@@ -1,0 +1,61 @@
+loop: critical-vuln-remediation
+goal: >
+  Close every Snyk-sourced Jira ticket labeled "critical" or "high"
+  within the tightened SLA window, ending in either a merged, CI-green PR
+  or a documented human escalation. No ticket may age past SLA silently.
+
+trigger:
+  type: automation
+  primary: jira-webhook (new ticket labeled security/snyk)
+  backstop: scheduled sweep every 30 min (catches anything the webhook missed)
+
+scope:
+  allowed_paths:
+    - "package.json" / "package-lock.json"
+    - "requirements*.txt" / "poetry.lock"
+    - "**/*.csproj", "**/*.sln" (pinned package versions only)
+  disallowed_paths:
+    - "infra/**"
+    - "**/migrations/**"
+    - ".github/workflows/**"
+    - anything under "**/secrets/**" or "**/*.pem"
+  allowed_actions:
+    - dependency_version_bump
+    - lockfile_regeneration
+    - minimal non-breaking config patch required by the new version
+  disallowed_actions:
+    - schema_change
+    - introducing a new third-party dependency
+    - license change to anything copyleft (AGPL/GPL) without legal sign-off
+    - any change touching auth, crypto, or payment modules without human review
+
+verifier:
+  role: separate agent, separate context window from the implementer
+  checks:
+    - full unit + integration test suite passes
+    - Snyk re-scan comes back clean for the CVE in question
+    - license scan passes
+    - no breaking public API change (contract diff against previous version)
+    - diff footprint stays within declared scope
+    - if the bump is major semver, verifier must confirm changelog reviewed for breaking changes
+
+state:
+  store: .loop-memory/vuln/<ticket-id>.md (committed to repo) + Jira comment thread
+  fields: [triage_summary, plan, attempts, diffs_tried, verifier_notes, decision]
+
+stop_condition:
+  success: verifier passes all checks AND PR merged AND Jira ticket closed
+  escalate_to_human_if:
+    - attempts >= 3 without a passing verifier run
+    - CVSS >= 9.0 (always escalate regardless of attempt count)
+    - verifier flags a breaking change
+    - fix requires touching a disallowed path
+
+budget:
+  max_attempts_per_ticket: 3
+  max_wallclock_per_ticket: 4h
+  max_token_spend_per_ticket: null  # set a ceiling for your own environment and track it
+
+escalation:
+  notify: "#appsec-triage" Slack channel + on-call security engineer
+  sla_breach_alert: true (fires before the deadline, not after)

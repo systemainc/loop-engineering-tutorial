@@ -1,0 +1,125 @@
+<svg width="1200" height="560" viewBox="0 0 1200 560" xmlns="http://www.w3.org/2000/svg" role="img">
+<title>Agentic vulnerability remediation loop architecture</title>
+<desc>A flowchart showing five autonomous stages — Triage, Plan, Implement, Verify, and Human Review — triggered by a Snyk finding filed as a Jira ticket, writing state to a shared memory-of-record file, with dashed escalation paths from Plan and Verify to a human AppSec on-call for major version bumps, high CVSS scores, or repeated failures.</desc>
+<defs>
+  <marker id="arrowDark" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M2 1L8 5L2 9" fill="none" stroke="#5F5E5A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </marker>
+  <marker id="arrowGray" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M2 1L8 5L2 9" fill="none" stroke="#888780" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </marker>
+  <marker id="arrowRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M2 1L8 5L2 9" fill="none" stroke="#E24B4A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </marker>
+  <style>
+    text { font-family: Helvetica, Arial, sans-serif; }
+    .title { font-size: 26px; font-weight: 600; fill: #2C2C2A; }
+    .subtitle { font-size: 15px; font-weight: 400; fill: #5F5E5A; }
+    .th { font-size: 14px; font-weight: 600; }
+    .ts { font-size: 12px; font-weight: 400; }
+    .legend { font-size: 13px; font-weight: 400; fill: #444441; }
+    .footer { font-size: 13px; font-weight: 400; fill: #5F5E5A; font-style: italic; }
+  </style>
+</defs>
+
+<rect x="0" y="0" width="1200" height="560" fill="#FFFFFF"/>
+
+<text class="title" x="600" y="46" text-anchor="middle">Agentic Vulnerability Remediation Loop</text>
+<text class="subtitle" x="600" y="72" text-anchor="middle">Snyk finding to merged fix — five autonomous stages, one human checkpoint</text>
+
+<!-- Trigger -->
+<g>
+  <rect x="45" y="110" width="260" height="65" rx="12" fill="#F1EFE8" stroke="#888780" stroke-width="0.75"/>
+  <text class="th" x="175" y="136" text-anchor="middle" dominant-baseline="central" fill="#444441">Trigger: Snyk finding</text>
+  <text class="ts" x="175" y="158" text-anchor="middle" dominant-baseline="central" fill="#5F5E5A">Files Jira ticket · every 30 min</text>
+</g>
+
+<!-- Escalation target -->
+<g>
+  <rect x="895" y="110" width="260" height="65" rx="12" fill="#FCEBEB" stroke="#E24B4A" stroke-width="0.75"/>
+  <text class="th" x="1025" y="136" text-anchor="middle" dominant-baseline="central" fill="#791F1F">Human: AppSec on-call</text>
+  <text class="ts" x="1025" y="158" text-anchor="middle" dominant-baseline="central" fill="#A32D2D">Escalation gate — not autonomous</text>
+</g>
+
+<!-- Trigger -> Stage 1 -->
+<path d="M175 175 L175 210 L140 210 L140 250" fill="none" stroke="#5F5E5A" stroke-width="1.5" marker-end="url(#arrowDark)"/>
+
+<!-- Main flow: 5 stages -->
+<!-- 1 Triage -->
+<g>
+  <rect x="45" y="250" width="190" height="75" rx="12" fill="#E6F1FB" stroke="#185FA5" stroke-width="0.75"/>
+  <text class="th" x="140" y="277" text-anchor="middle" dominant-baseline="central" fill="#0C447C">1 · Triage</text>
+  <text class="ts" x="140" y="300" text-anchor="middle" dominant-baseline="central" fill="#185FA5">Establish ground truth</text>
+</g>
+
+<!-- 2 Plan -->
+<g>
+  <rect x="275" y="250" width="190" height="75" rx="12" fill="#E6F1FB" stroke="#185FA5" stroke-width="0.75"/>
+  <text class="th" x="370" y="277" text-anchor="middle" dominant-baseline="central" fill="#0C447C">2 · Plan</text>
+  <text class="ts" x="370" y="300" text-anchor="middle" dominant-baseline="central" fill="#185FA5">Scope + rollback note</text>
+</g>
+
+<!-- 3 Implement -->
+<g>
+  <rect x="505" y="250" width="190" height="75" rx="12" fill="#E6F1FB" stroke="#185FA5" stroke-width="0.75"/>
+  <text class="th" x="600" y="277" text-anchor="middle" dominant-baseline="central" fill="#0C447C">3 · Implement</text>
+  <text class="ts" x="600" y="300" text-anchor="middle" dominant-baseline="central" fill="#185FA5">Isolated worktree</text>
+</g>
+
+<!-- 4 Verify -->
+<g>
+  <rect x="735" y="250" width="190" height="75" rx="12" fill="#E1F5EE" stroke="#0F6E56" stroke-width="0.75"/>
+  <text class="th" x="830" y="277" text-anchor="middle" dominant-baseline="central" fill="#085041">4 · Verify</text>
+  <text class="ts" x="830" y="300" text-anchor="middle" dominant-baseline="central" fill="#0F6E56">Independent checker</text>
+</g>
+
+<!-- 5 Human Review -->
+<g>
+  <rect x="965" y="250" width="190" height="75" rx="12" fill="#FAEEDA" stroke="#BA7517" stroke-width="0.75"/>
+  <text class="th" x="1060" y="277" text-anchor="middle" dominant-baseline="central" fill="#633806">5 · Human Review</text>
+  <text class="ts" x="1060" y="300" text-anchor="middle" dominant-baseline="central" fill="#854F0B">Final PR gate</text>
+</g>
+
+<!-- Connectors between stages -->
+<line x1="235" y1="287.5" x2="275" y2="287.5" stroke="#5F5E5A" stroke-width="1.5" marker-end="url(#arrowDark)"/>
+<line x1="465" y1="287.5" x2="505" y2="287.5" stroke="#5F5E5A" stroke-width="1.5" marker-end="url(#arrowDark)"/>
+<line x1="695" y1="287.5" x2="735" y2="287.5" stroke="#5F5E5A" stroke-width="1.5" marker-end="url(#arrowDark)"/>
+<line x1="925" y1="287.5" x2="965" y2="287.5" stroke="#5F5E5A" stroke-width="1.5" marker-end="url(#arrowDark)"/>
+
+<!-- Escalation paths (dashed, red) -->
+<path d="M370 250 L370 198 L1000 198 L1000 175" fill="none" stroke="#E24B4A" stroke-width="1.25" stroke-dasharray="4 4" marker-end="url(#arrowRed)"/>
+<text class="ts" x="650" y="186" text-anchor="middle" fill="#A32D2D">Major version bump</text>
+
+<path d="M830 250 L830 224 L1090 224 L1090 175" fill="none" stroke="#E24B4A" stroke-width="1.25" stroke-dasharray="4 4" marker-end="url(#arrowRed)"/>
+<text class="ts" x="955" y="212" text-anchor="middle" fill="#A32D2D">CVSS ≥9 or 3 failed tries</text>
+
+<!-- Memory connectors (dashed, gray) -->
+<line x1="140" y1="325" x2="140" y2="380" stroke="#888780" stroke-width="1.25" stroke-dasharray="3 3" marker-end="url(#arrowGray)"/>
+<line x1="370" y1="325" x2="370" y2="380" stroke="#888780" stroke-width="1.25" stroke-dasharray="3 3" marker-end="url(#arrowGray)"/>
+<line x1="600" y1="325" x2="600" y2="380" stroke="#888780" stroke-width="1.25" stroke-dasharray="3 3" marker-end="url(#arrowGray)"/>
+<line x1="830" y1="325" x2="830" y2="380" stroke="#888780" stroke-width="1.25" stroke-dasharray="3 3" marker-end="url(#arrowGray)"/>
+<line x1="1060" y1="325" x2="1060" y2="380" stroke="#888780" stroke-width="1.25" stroke-dasharray="3 3" marker-end="url(#arrowGray)"/>
+
+<!-- Memory of record -->
+<g>
+  <rect x="45" y="380" width="1110" height="80" rx="16" fill="#FAFAF7" stroke="#888780" stroke-width="1" stroke-dasharray="6 4"/>
+  <text class="th" x="65" y="404" dominant-baseline="central" fill="#444441">Memory of Record</text>
+  <text class="ts" x="65" y="428" dominant-baseline="central" fill="#5F5E5A">.loop-memory/vuln/&lt;ticket-id&gt;.md — triage, plan, attempts, verifier notes, decision (committed to repo)</text>
+</g>
+
+<!-- Legend -->
+<rect x="45" y="488" width="12" height="12" rx="2" fill="#378ADD"/>
+<text class="legend" x="63" y="498">Agent stage</text>
+
+<rect x="230" y="488" width="12" height="12" rx="2" fill="#1D9E75"/>
+<text class="legend" x="248" y="498">Independent verifier</text>
+
+<rect x="470" y="488" width="12" height="12" rx="2" fill="#BA7517"/>
+<text class="legend" x="488" y="498">Human checkpoint</text>
+
+<line x1="690" y1="494" x2="712" y2="494" stroke="#E24B4A" stroke-width="2" stroke-dasharray="4 3"/>
+<text class="legend" x="722" y="498">Escalation path</text>
+
+<text class="footer" x="600" y="530" text-anchor="middle">The loop contract enforces scope, budget, and stop conditions — humans review only the final PR.</text>
+
+</svg>

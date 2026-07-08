@@ -1,0 +1,72 @@
+# Scheduling config for the vulnerability remediation loop.
+#
+# This is a skeleton, not a drop-in: the "Run stage" steps below call a
+# placeholder `run-agent-skill` command. Replace it with your platform's
+# actual invocation (Claude Code CLI, Codex CLI, or whatever runs skills
+# in your environment) — the sequencing and guardrail logic is the part
+# that matters and ports directly regardless of which CLI you use.
+#
+# Equivalent non-GitHub-Actions options: Claude Code's `/loop` or a native
+# scheduled task, Codex's Automations tab, or any cron-triggered job that
+# can check out the repo and run a CLI.
+
+name: vuln-remediation-loop
+
+on:
+  schedule:
+    - cron: "*/30 * * * *"   # every 30 minutes — matches the loop contract's backstop sweep
+  workflow_dispatch: {}       # allows a manual run for testing
+
+jobs:
+  process-open-tickets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240       # must not exceed .loop/loop-contract.yaml's max_wallclock_per_ticket
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up agent CLI
+        run: |
+          echo "Install/configure whichever CLI runs your skills here."
+
+      - name: Find tickets needing work
+        id: tickets
+        run: |
+          # Pull Jira tickets labeled security/snyk with status "open" and
+          # no active .loop-memory record. Emit one ticket ID per line.
+          echo "Query Jira via its API/connector, filter against .loop-memory/vuln/, output ticket IDs."
+
+      - name: Run the loop for each ticket
+        run: |
+          for ticket_id in $(cat tickets.txt); do
+            # 1. Triage  -> .claude/skills/triage-vuln-ticket
+            run-agent-skill triage-vuln-ticket --ticket "$ticket_id"
+
+            # 2. Plan    -> .claude/skills/plan-vuln-fix
+            #    Stops here with requires_human_review: true for major bumps
+            #    or anything the loop contract's disallowed_actions covers.
+            run-agent-skill plan-vuln-fix --ticket "$ticket_id"
+
+            # 3. Implement -> .claude/skills/implement-vuln-fix, in its own worktree
+            git worktree add "../worktrees/vuln-$ticket_id" -b "fix/vuln-$ticket_id"
+            run-agent-skill implement-vuln-fix --ticket "$ticket_id" --worktree "../worktrees/vuln-$ticket_id"
+
+            # 4. Verify -> .claude/skills/verify-vuln-fix (separate invocation, no
+            #    access to the implementer's context), opens the PR on pass,
+            #    increments attempts and loops back to Plan on fail (< 3 attempts)
+            run-agent-skill verify-vuln-fix --ticket "$ticket_id" --worktree "../worktrees/vuln-$ticket_id"
+          done
+
+      - name: Resume in-flight tickets
+        run: |
+          # For tickets already in progress: check verifier status in
+          # .loop-memory/vuln/<ticket-id>.md, resume or escalate per
+          # .loop/loop-contract.yaml's stop_condition.escalate_to_human_if.
+          echo "Check attempt counts and verifier status for open tickets, resume or escalate."
+
+      - name: Daily rollup
+        if: github.event.schedule == '*/30 * * * *'
+        run: |
+          # Post to #appsec-triage: tickets closed, tickets escalated,
+          # tickets approaching SLA breach. Keep a human forming an opinion
+          # on the system even when they're not reading every ticket.
+          echo "Summarize .loop-memory/vuln/ and post to Slack."
